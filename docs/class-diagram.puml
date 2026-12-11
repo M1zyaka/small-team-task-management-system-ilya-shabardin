@@ -1,0 +1,51 @@
+@startuml team-board-classes
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+hide empty members
+
+class TeamBoard {
+    +duplicate(id): Id
+    +assign(id, member)
+    +move(id, status)
+    +list(filter)
+    +summary(today)
+}
+abstract class WorkItem {
+    -id_: Id
+    -details_: Details
+    -status_: Status
+    +urgency(): int
+    +is_overdue(today): bool
+    {abstract} -clone(): unique_ptr<WorkItem>
+}
+class Task
+class Bug {
+    -severity_: Severity
+}
+class Member {
+    +id: Id
+    +name: string
+}
+class BoardFile {
+    +load(): TeamBoard
+    +save(board)
+}
+abstract class ItemRecordReader {
+    +read(record): unique_ptr<WorkItem>
+    {abstract} -create(record, id, details, status, assignee)
+}
+class TaskRecordReader
+class BugRecordReader
+
+TeamBoard "1" *-- "0..*" WorkItem : owns
+TeamBoard "1" *-- "0..*" Member : registers
+WorkItem --> "0..1" Member : assignee ID
+WorkItem <|-- Task
+WorkItem <|-- Bug
+BoardFile ..> TeamBoard : loads and saves
+BoardFile ..> ItemRecordReader : snapshot decoding
+ItemRecordReader <|-- TaskRecordReader
+ItemRecordReader <|-- BugRecordReader
+TaskRecordReader ..> Task : creates
+BugRecordReader ..> Bug : creates
+@enduml
